@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.svg">
+  <img alt="PCI DSS: find the right PCI DSS v4.0 self-assessment questionnaire, then fill it in." src=".github/readme/hero-light.svg">
+</picture>
 
-## Getting Started
+Merchants who take card payments have to complete a PCI DSS Self-Assessment Questionnaire (SAQ), and the first problem is knowing which one. This app walks through the eligibility criteria for SAQ A, B, C and P2PE, then the questionnaire itself, and ends with a report of where you stand and what to fix.
 
-First, run the development server:
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/how-it-works-dark.svg">
+  <img alt="How it works: choose a questionnaire, check its eligibility criteria, answer it with autofill from association rules, then read a report scored per security domain with fixes for each gap." src=".github/readme/how-it-works-light.svg">
+</picture>
+
+1. **Choose:** the home page offers the four questionnaires.
+2. **Check:** `/eligibility/[type]` lists that SAQ's eligibility criteria (`src/data/criteria.ts`). Confirm them all to go on.
+3. **Answer:** `/questionnaire/[type]` asks each question with Yes, No or N/A. With autofill on, an answer is copied to related questions you have not answered yet. The related questions come from association rules (`src/server/data/*.csv`, 105,640 in all) served by a small Flask app.
+4. **Score:** answers are grouped by security domain and scored, overall and per domain.
+5. **Explain:** every gap lists its PCI DSS requirement, the issue it leaves and the remediation (`src/data/<saq>/answers.ts`).
+
+Sign-in is through NextAuth with GitHub or Google.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env      # NextAuth secret, GitHub and Google OAuth apps (see the comments in the file)
+docker compose up         # the app on :3000, the autofill server on :3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Or without Docker:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```bash
+npm install && npm run dev                                          # Next.js on :3000
+cd src/server && pip install -r requirements.txt && python app.py   # Flask on :3001
+```
